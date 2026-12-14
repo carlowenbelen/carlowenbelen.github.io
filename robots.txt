@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /ai-reel/
+Disallow: /samples/
 
 Sitemap: https://carlowenbelen.github.io/sitemap.xml

@@ -308,3 +308,45 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; letter-spacing: 
   .rot .w { transition: none; filter: none; }
   .words .wd { opacity: 1; transform: none; transition: none; }
 }
+
+/* Portfolio video protection */
+#reel, .vid, .vid video { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.vid video { transition: filter .16s ease; }
+.vid::after {
+  content: "OWEN BELEN · PORTFOLIO";
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  pointer-events: none;
+  font: 600 10px/1 var(--mono);
+  letter-spacing: .08em;
+  color: rgba(255, 255, 255, .62);
+  background: rgba(14, 14, 16, .42);
+  border: 1px solid rgba(255, 255, 255, .2);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+.vid .shield {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  padding: 18px;
+  background: rgba(12, 12, 14, .84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease;
+}
+.vid .shield span { font: 600 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+.vid .shield small { font: 400 11px/1.4 var(--mono); color: var(--muted); }
+body.is-shielded .vid video { filter: blur(26px) brightness(.3); }
+body.is-shielded .vid .shield { opacity: 1; pointer-events: auto; }
+@media print { #reel, .vid { display: none !important; } }

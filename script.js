@@ -45,14 +45,71 @@
 
   // Motion work: click the poster to play with sound; only one film plays at a time
   const vids = [...document.querySelectorAll(".vid")];
+  let shieldTimer = null;
+  const setShield = (on) => document.body.classList.toggle("is-shielded", on);
+
   vids.forEach((box) => {
     const v = box.querySelector("video");
+    v.setAttribute("controlsList", "nodownload noplaybackrate noremoteplayback");
+    v.disablePictureInPicture = true;
+    v.addEventListener("contextmenu", (e) => e.preventDefault());
+    v.addEventListener("dragstart", (e) => e.preventDefault());
+    box.addEventListener("contextmenu", (e) => e.preventDefault());
+    box.addEventListener("dragstart", (e) => e.preventDefault());
+    if (!box.querySelector(".shield")) {
+      const sh = document.createElement("div");
+      sh.className = "shield";
+      sh.setAttribute("aria-hidden", "true");
+      sh.innerHTML = "<span>Protected Preview</span><small>Owen Belen · carlowenbelen.github.io</small>";
+      box.appendChild(sh);
+    }
     box.querySelector(".play").addEventListener("click", () => {
       vids.forEach((o) => { if (o !== box) o.querySelector("video").pause(); });
       box.classList.add("playing");
       v.controls = true;
       v.play();
     });
+  });
+
+  // Deter casual downloads, page-save, DevTools shortcuts and screen-grabbing on reel videos
+  document.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    const mod = e.ctrlKey || e.metaKey;
+    if (
+      e.key === "F12" ||
+      (mod && (k === "s" || k === "u")) ||
+      (mod && e.shiftKey && (k === "i" || k === "j" || k === "c" || k === "s"))
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  document.addEventListener("keyup", (e) => {
+    if (e.key === "PrintScreen") {
+      setShield(true);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText("Protected portfolio preview by Owen Belen (carlowenbelen.github.io)").catch(() => {});
+      }
+      clearTimeout(shieldTimer);
+      shieldTimer = setTimeout(() => { if (document.hasFocus()) setShield(false); }, 2200);
+    }
+  });
+
+  window.addEventListener("blur", () => {
+    if (!document.fullscreenElement) setShield(true);
+  });
+  window.addEventListener("focus", () => {
+    clearTimeout(shieldTimer);
+    setShield(false);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      vids.forEach((b) => b.querySelector("video").pause());
+      setShield(true);
+    } else if (document.hasFocus()) {
+      setShield(false);
+    }
   });
 
   // Stats: count up when they scroll into view
